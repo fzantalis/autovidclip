@@ -47,10 +47,11 @@ PRESETS = {
 async def lifespan(app: FastAPI):
     # Preload Laya on GPU/CPU at startup so first user request runs in ~1s
     try:
+        print(f"[AutoVidClip] Loading Laya System One on {scorer.device} (first launch downloads ~800 MB)...", flush=True)
         secs = scorer.warmup()
-        print(f"[AutoVidClip] Laya System One ready on {scorer.device} in {secs}s")
+        print(f"[AutoVidClip] Laya System One ready on {scorer.device} in {secs}s", flush=True)
     except Exception as exc:
-        print(f"[AutoVidClip] Deferred Laya load (will load on first request): {exc}")
+        print(f"[AutoVidClip] Deferred Laya load (will load on first request): {exc}", flush=True)
     yield
 
 
@@ -267,6 +268,25 @@ def export_video_clip(req: ExportRequest):
 
 
 if __name__ == "__main__":
+    import sys
+    import threading
+    import time
+    import urllib.request
+    import webbrowser
     import uvicorn
+
+    url = "http://127.0.0.1:8000"
+    if "--open" in sys.argv:
+        def _open_when_ready():
+            for _ in range(600):  # wait up to 5 minutes for first-run model download
+                try:
+                    with urllib.request.urlopen(f"{url}/api/health", timeout=1) as resp:
+                        if resp.status == 200:
+                            webbrowser.open(url)
+                            return
+                except Exception:
+                    time.sleep(0.5)
+
+        threading.Thread(target=_open_when_ready, daemon=True).start()
 
     uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=False)
