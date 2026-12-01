@@ -200,10 +200,26 @@
     }
     @media (max-width: 940px) { .preview-card { position: static; } }
     .stage {
-      width: 100%; aspect-ratio: 16 / 9; background: #040507;
-      display: grid; place-items: center; color: var(--text-muted); font-size: 0.86rem;
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #040507;
+      display: grid; place-items: center; color: var(--text-muted); font-size: 0.86rem; overflow: hidden;
     }
     .stage iframe, .stage video { width: 100%; height: 100%; border: 0; display: block; }
+    .yt-facade {
+      position: relative; width: 100%; height: 100%; cursor: pointer;
+      display: grid; place-items: center; overflow: hidden; border: 0; padding: 0; background: #000;
+    }
+    .yt-facade img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; transition: opacity 0.15s, transform 0.25s; }
+    .yt-facade:hover img { opacity: 0.95; transform: scale(1.02); }
+    .yt-play-btn {
+      position: absolute; display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px;
+      background: rgba(9, 10, 13, 0.86); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--text); font-size: 0.84rem; font-weight: 600; backdrop-filter: blur(6px);
+    }
+    .yt-play-tri {
+      width: 0; height: 0; border-style: solid;
+      border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--accent);
+    }
     .preview-body { padding: 15px 16px; }
     .preview-title { font-size: 0.96rem; font-weight: 600; line-height: 1.35; margin-bottom: 4px; }
     .preview-meta { font-size: 0.78rem; color: var(--text-muted); font-family: var(--mono); }
@@ -679,7 +695,7 @@
         `;
       }).join('');
 
-      if (data.clips.length > 0) previewClip(0);
+      if (data.clips.length > 0) previewClip(0, false, false);
     }
 
     function nudge(idx, field, delta) {
@@ -707,7 +723,7 @@
       });
     }
 
-    function previewClip(idx, scrollCard = false) {
+    function previewClip(idx, scrollCard = false, autoplay = true) {
       if (!sessionData) return;
       document.querySelectorAll('.clip-card').forEach((el, i) => el.classList.toggle('active', i === idx));
       document.querySelectorAll('.tl-seg').forEach((el, i) => el.classList.toggle('active', i === idx));
@@ -722,7 +738,17 @@
 
       if (sessionData.video.youtube_id) {
         const yt = sessionData.video.youtube_id;
-        stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt}?start=${start}&end=${end}&autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        if (autoplay) {
+          stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt}?start=${start}&end=${end}&autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        } else {
+          const thumb = sessionData.video.thumbnail || `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+          stage.innerHTML = `
+            <button type="button" class="yt-facade" onclick="previewClip(${idx}, false, true)" aria-label="Play clip preview">
+              <img src="${escapeHtml(thumb)}" alt="Video preview thumbnail" />
+              <span class="yt-play-btn"><span class="yt-play-tri"></span>Play ${fmtTime(start)} - ${fmtTime(end)}</span>
+            </button>
+          `;
+        }
       } else if (sessionData.video.local_url) {
         localStopTime = end;
         stage.innerHTML = `<video id="localPreviewVideo" controls autoplay src="${sessionData.video.local_url}#t=${start},${end}"></video>`;

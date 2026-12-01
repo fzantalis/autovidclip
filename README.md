@@ -4,6 +4,17 @@ Local video auto-clipper that finds highlights or answers custom questions on Yo
 
 Runs completely on your own laptop with no API keys, subscriptions, or cloud costs.
 
+## Screenshots
+
+### Auto Highlights (2.2s scoring on a 15-minute video)
+![Auto Highlights](docs/screenshots/auto-highlights.png)
+
+### Ask a Question (1.7s re-rank on cached transcript)
+![Ask a Question](docs/screenshots/question-search.png)
+
+### 9:16 Vertical Shorts Export with Burned-In Subtitles
+![Clip Export](docs/screenshots/clip-export.png)
+
 ## What it does
 
 - **Auto Highlights**: Scans a video transcript and ranks the strongest standalone segments (hook, insight, clarity, substance).
