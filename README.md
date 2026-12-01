@@ -1,8 +1,14 @@
-# AutoVidClip
+<p align="center">
+  <img src="docs/logo.png" width="128" height="128" alt="AutoVidClip logo" />
+</p>
 
-Local video auto-clipper that finds highlights or answers custom questions on YouTube links and local video files, then cuts them into MP4 clips.
+<h1 align="center">AutoVidClip</h1>
 
-Runs completely on your own laptop with no API keys, subscriptions, or cloud costs.
+<p align="center">
+  Local video auto-clipper that finds highlights or answers custom questions on YouTube links and local video files, then cuts them into MP4 clips.
+  <br />
+  Runs completely on your own laptop with no API keys, subscriptions, or cloud costs.
+</p>
 
 ## Screenshots
 
