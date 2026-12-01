@@ -1,0 +1,9 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+laya>=0.5.10
+yt-dlp>=2025.1.1
+youtube-transcript-api>=1.0.0
+faster-whisper>=1.1.0
+imageio-ffmpeg>=0.5.1
+pydantic>=2.7.0
